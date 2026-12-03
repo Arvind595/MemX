@@ -1,5 +1,5 @@
 /*
- * MemProg - mp_core.h : protocol engine + driver interface.
+ * MemX - mp_core.h : protocol engine + driver interface.
  */
 #ifndef MP_CORE_H
 #define MP_CORE_H

@@ -1,8 +1,8 @@
-# MemProg wire protocol (v1)
+# MemX wire protocol (v1)
 
 All firmware builds use the same binary request/response protocol over USB CDC or UART: every
-Arduino sketch, the STM32 project and the simulators. The webapp, `bridge/memprog_bridge.py` and
-`tools/memprog_cli.py` all speak it. The source of truth is `firmware/common/mp_protocol.h`.
+Arduino sketch, the STM32 project and the simulators. The webapp, `bridge/memx_bridge.py` and
+`tools/memx_cli.py` all speak it. The source of truth is `firmware/common/mp_protocol.h`.
 
 ## Framing
 

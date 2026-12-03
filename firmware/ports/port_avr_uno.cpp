@@ -1,5 +1,5 @@
 /*
- * MemProg - port_avr_uno.cpp : Arduino Uno / Nano / Pro Mini (ATmega328P, 16 MHz, 5 V)
+ * MemX - port_avr_uno.cpp : Arduino Uno / Nano / Pro Mini (ATmega328P, 16 MHz, 5 V)
  *
  *  Arduino pin   Signal                     Notes
  *  -----------   ------------------------   -------------------------------------------
@@ -33,7 +33,7 @@
 #define MP_SERIAL_BAUD 1000000UL
 #endif
 #ifndef MP_SKETCH_NAME
-#define MP_SKETCH_NAME "MemProg"
+#define MP_SKETCH_NAME "MemX"
 #endif
 
 /* PORTC bits */

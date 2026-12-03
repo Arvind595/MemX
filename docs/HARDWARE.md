@@ -1,4 +1,4 @@
-# MemProg hardware guide
+# MemX hardware guide
 
 One programmer, many sockets. Wire only the interfaces you need; the firmware sketch you flash
 reports which drivers it contains and the webapp greys out the rest. The **Wiring** tab in the
@@ -39,7 +39,7 @@ The Uno is a 5 V board, so 3.3 V-only chips (W25Qxx, MX25L, SST39VF, most FRAM) 
 on CS/SI/SCK and a 3.3 V supply. A TXS0108E or 74LVC245 board works for this. The webapp shows a red
 warning when you select such a chip while an Uno is connected.
 
-The `MemProg_SPI`, `MemProg_I2C` and `MemProg_Microwire` sketches need none of the 595s. They use the
+The `MemX_SPI`, `MemX_I2C` and `MemX_Microwire` sketches need none of the 595s. They use the
 same pins, so one adapter board works with every sketch.
 
 ## 2. STM32F411CEU6 "Black Pill" (3.3 V, USB-C) + 2× 74HC595
@@ -64,7 +64,7 @@ same pins, so one adapter board works with every sketch.
   only.
 * PB2 is BOOT1 and has a 10 kΩ pull-down on the WeAct board. Chips drive it without trouble.
 
-## 3. Arduino Mega 2560 and other boards (`MemProg_Generic` sketch)
+## 3. Arduino Mega 2560 and other boards (`MemX_Generic` sketch)
 
 `port_arduino_generic.cpp` uses only `pinMode/digitalWrite/SPI` and has a **pin table** at the top:
 

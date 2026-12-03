@@ -1,5 +1,5 @@
 /*
- * MemProg - port_template.c : starting point for a new microcontroller
+ * MemX - port_template.c : starting point for a new microcontroller
  * (bare metal / vendor SDK: PIC, AVR without Arduino, ESP-IDF, nRF, GD32, CH32 ...)
  *
  *  1. Copy this file to port_<yourmcu>.c and fill in every TODO.
@@ -18,7 +18,7 @@
 #include "mp_protocol.h"
 
 uint8_t     port_board_id(void)   { return MP_BOARD_CUSTOM; }
-const char *port_board_name(void) { return "My board (MemProg)"; }
+const char *port_board_name(void) { return "My board (MemX)"; }
 uint16_t    port_logic_mv(void)   { return 3300; }                 /* TODO */
 uint16_t    port_caps_extra(void) { return MP_CAP_VPP | MP_CAP_VCC_HI | MP_CAP_PROBE; }
 

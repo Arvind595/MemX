@@ -122,13 +122,13 @@ function renderHealth(r) {
 }
 function exportHealth() {
   const r = S.lastHealth; if (!r) return;
-  const html = `<!DOCTYPE html><meta charset="utf-8"><title>MemProg health report – ${esc(r.chip)}</title><style>body{font:14px system-ui;margin:24px;color:#222}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #ddd;padding:5px 8px;text-align:left;vertical-align:top}.pass{color:#0a7}.warn{color:#b80}.fail{color:#c22}.v{font-size:28px;font-weight:700}</style>
+  const html = `<!DOCTYPE html><meta charset="utf-8"><title>MemX health report – ${esc(r.chip)}</title><style>body{font:14px system-ui;margin:24px;color:#222}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #ddd;padding:5px 8px;text-align:left;vertical-align:top}.pass{color:#0a7}.warn{color:#b80}.fail{color:#c22}.v{font-size:28px;font-weight:700}</style>
 <h1>Memory health report</h1><p class="v ${r.verdict}">${r.verdict.toUpperCase()} – score ${r.score}/100</p>
 <p>Chip <b>${esc(r.chip)}</b> (${esc(BUS_LABEL[r.bus] || r.bus)}, ${fmtSize(r.size)}) · mode <b>${r.mode}</b> · ${esc(r.board)} · ${new Date(r.started).toLocaleString()} · duration ${fmtTime(r.duration)}</p>
 <table><tr><th>Result</th><th>Test</th><th>Details</th></tr>${r.tests.map(t => `<tr><td class="${t.status}"><b>${t.status.toUpperCase()}</b></td><td>${esc(t.name)}</td><td>${esc(t.detail)}</td></tr>`).join('')}</table>
 <h3>Data-bit errors</h3><table><tr><th></th>${[7, 6, 5, 4, 3, 2, 1, 0].map(b => `<th>D${b}</th>`).join('')}</tr>${[['read 0', r.bits.s0], ['read 1', r.bits.s1], ['unstable', r.bits.flip]].map(([l, a]) => `<tr><td>${l}</td>${[7, 6, 5, 4, 3, 2, 1, 0].map(b => `<td>${a[b]}</td>`).join('')}</tr>`).join('')}</table>
 <h3>Timing</h3><table><tr><th>Operation</th><th>Measured</th><th>Typical</th><th>Max</th></tr>${r.timing.map(t => `<tr><td>${t.op}</td><td>${(+t.measured).toFixed(0)} ${t.unit}</td><td>${t.typ}</td><td>${t.max}</td></tr>`).join('') || '<tr><td colspan=4>–</td></tr>'}</table>
-<h3>Bad addresses (first ${Math.min(200, r.bad.length)})</h3><pre>${r.bad.slice(0, 200).map(b => `0x${hx(b.addr, 6)}  expected ${hx(b.exp)}  got ${hx(b.got)}  ${b.kind}`).join('\n') || 'none'}</pre><p style="color:#888">MemProg Studio</p>`;
+<h3>Bad addresses (first ${Math.min(200, r.bad.length)})</h3><pre>${r.bad.slice(0, 200).map(b => `0x${hx(b.addr, 6)}  expected ${hx(b.exp)}  got ${hx(b.got)}  ${b.kind}`).join('\n') || 'none'}</pre><p style="color:#888">MemX</p>`;
   const name = `health_${r.chip.split(/[ /]/)[0]}_${stamp()}`;
   download(new Blob([html], { type: 'text/html' }), name + '.html');
   download(new Blob([JSON.stringify(r, null, 1)], { type: 'application/json' }), name + '.json');
@@ -142,7 +142,7 @@ const BOARDS = {
   f411: { name: 'STM32F411 Black Pill', v: 3.3, data: ['PB0', 'PB1', 'PB2', 'PB3', 'PB4', 'PB6', 'PB7', 'PB10'], addr: i => i < 8 ? 'PA' + i : i < 20 ? `595#${((i - 8) >> 3) + 1} Q${String.fromCharCode(65 + ((i - 8) & 7))} (pin ${[15, 1, 2, 3, 4, 5, 6, 7][(i - 8) & 7]})` : '–',
     CE: 'PA8', OE: 'PA9', WE: 'PA10', VPP: 'VPP module (EN = PB5)', VCCHI: '595#2 QG → VCC switch', CS: 'PA15', SO: 'PB14', SI: 'PB15', SCK: 'PB13', SDA: 'PB8 + 4.7k pull-up', SCL: 'PB9 + 4.7k pull-up',
     chain: [['PB15', '595#1 SER (14)'], ['PB13', 'SRCLK (11) of both 595s'], ['PB12', 'RCLK (12) of both 595s'], ['595#1 QH\' (9)', '595#2 SER (14)'], ['GND', '/OE (13)'], ['3.3 V', '/SRCLR (10) and VCC (16)']] },
-  mega: { name: 'Arduino Mega 2560 (MemProg_Generic)', v: 5, data: ['22', '23', '24', '25', '26', '27', '28', '29'].map(p => 'D' + p), addr: i => i < 20 ? 'D' + (30 + i) : '–',
+  mega: { name: 'Arduino Mega 2560 (MemX_Generic)', v: 5, data: ['22', '23', '24', '25', '26', '27', '28', '29'].map(p => 'D' + p), addr: i => i < 20 ? 'D' + (30 + i) : '–',
     CE: 'D2', OE: 'D3', WE: 'D4', VPP: 'VPP module (EN = D5)', VCCHI: 'D6 → VCC switch', CS: 'D53', SO: 'D50 (MISO)', SI: 'D51 (MOSI)', SCK: 'D52 (SCK)', SDA: 'D20 + 4.7k pull-up', SCL: 'D21 + 4.7k pull-up', chain: [] },
 };
 function pinRole(fn, chip, B) {
@@ -193,7 +193,7 @@ function renderWiring() {
   if (chip.bus === 'i2c') notes.append(el('div', null, 'I2C needs 4.7 kΩ pull-ups from SDA and SCL to the chip VCC (internal pull-ups are too weak above 100 kHz).'));
   if (chip.bus === 'par_eprom' && (chip.flags || []).includes('OE_VPP')) notes.append(el('div', { class: 'warn' }, 'OE#/VPP adapter: OE# signal → 4.7 kΩ → chip pin; VPP module output → Schottky diode → chip pin; BAT85 from the MCU side of the resistor to +5 V. See docs/HARDWARE.md.'));
   notes.append(el('div', null, 'Put a 100 nF capacitor across the chip VCC/GND pins. Insert or remove chips only with the programmer idle (badge not blinking).'));
-  if ($('#wBoard').value === 'mega') notes.append(el('div', { class: 'warn' }, 'Mega pin map is the MemProg_Generic sketch preset (port_arduino_generic.cpp); change the PIN TABLE there to rewire.'));
+  if ($('#wBoard').value === 'mega') notes.append(el('div', { class: 'warn' }, 'Mega pin map is the MemX_Generic sketch preset (port_arduino_generic.cpp); change the PIN TABLE there to rewire.'));
   const left = el('div', { html: svg }), right = el('div', null, tbl);
   out.append(el('div', { class: 'wgrid' }, left, right), notes);
   $('#wNote').textContent = `${pins.length}-pin ${chip.pkg.split('_')[0].toUpperCase()} · ${B.v} V logic`;
@@ -493,7 +493,7 @@ function init() {
   $('#cmpChip').onclick = () => runOp('Compare', async () => { const d = await io.read(0, S.chip.size, (fr, b) => progress(fr, 'reading for compare', b)); switchTab('compare'); renderCompare(d, 'chip'); });
   $('#cmpExport').onclick = () => { const c = S.cmp; if (!c) return; download(new Blob(['start,end,length,buffer,' + c.label + '\r\n' + c.r.ranges.map(([s, e]) => `0x${hx(s, 6)},0x${hx(e - 1, 6)},${e - s},${Array.from(S.buf.subarray(s, Math.min(e, s + 16)), x => hx(x)).join(' ')},${Array.from(c.other.subarray(s, Math.min(e, s + 16)), x => hx(x)).join(' ')}`).join('\r\n')], { type: 'text/csv' }), `diff_${stamp()}.csv`); };
   $('#btnLogClear').onclick = () => { $('#logOut').innerHTML = ''; logN = 0; };
-  $('#btnLogSave').onclick = () => download(new Blob([$('#logOut').innerText], { type: 'text/plain' }), `memprog_log_${stamp()}.txt`);
+  $('#btnLogSave').onclick = () => download(new Blob([$('#logOut').innerText], { type: 'text/plain' }), `memx_log_${stamp()}.txt`);
   $('#btnDrawer').onclick = () => $('#side').classList.toggle('open');
   $('#side').addEventListener('click', e => { if (e.target.closest('.ci')) $('#side').classList.remove('open'); });
   window.addEventListener('resize', () => { if ($('#pane-map').classList.contains('active')) renderMap(); });
@@ -515,7 +515,7 @@ function init() {
   /* initial chip */
   const last = LS.get('chip', 'W25Q64'), c = allChips().find(x => x.name === last) || DB.chips.find(x => x.name === 'W25Q64') || DB.chips[0];
   if (c) selectChip(c, true);
-  log(`MemProg Studio ready · ${DB.chips.length} chips in database · ${SerialTransport.available() ? 'Web Serial available' : 'no Web Serial in this browser – use the Python bridge or the simulator'}`);
+  log(`MemX ready · ${DB.chips.length} chips in database · ${SerialTransport.available() ? 'Web Serial available' : 'no Web Serial in this browser – use the Python bridge or the simulator'}`);
   if (!SerialTransport.available()) toast('This browser has no Web Serial. Use Chrome/Edge on a computer, the Python bridge, or try the Simulator.', 'warn', 7000);
 }
 document.addEventListener('DOMContentLoaded', init);

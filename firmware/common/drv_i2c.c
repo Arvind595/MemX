@@ -1,5 +1,5 @@
 /*
- * MemProg - drv_i2c.c : I2C EEPROM / FRAM driver (24Cxx, 24LCxxx, AT24, M24, FM24, MB85RC)
+ * MemX - drv_i2c.c : I2C EEPROM / FRAM driver (24Cxx, 24LCxxx, AT24, M24, FM24, MB85RC)
  * Bit-banged so page sizes above 32 bytes work on every MCU (no Wire buffer limit).
  *
  * Addressing:

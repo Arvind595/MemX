@@ -1,4 +1,4 @@
-# Porting MemProg to another microcontroller
+# Porting MemX to another microcontroller
 
 The firmware is split so that **one file** knows about the MCU:
 
@@ -15,7 +15,7 @@ mp_build_config.h  which drivers to compile, frame size
 
 ## Option 1: any board with an Arduino core (easiest)
 
-Use the **`MemProg_Generic`** sketch. Open `port_arduino_generic.cpp` and edit the *PIN TABLE*. It
+Use the **`MemX_Generic`** sketch. Open `port_arduino_generic.cpp` and edit the *PIN TABLE*. It
 already has presets for the Arduino Mega 2560 and the RP2040 Pico. Address lines can be direct GPIOs
 (`ADDR_MODE_595 0`) or a 74HC595 chain on the hardware SPI pins (`ADDR_MODE_595 1`).
 

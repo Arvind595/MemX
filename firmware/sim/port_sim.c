@@ -1,5 +1,5 @@
 /*
- * MemProg - port_sim.c : runs the real firmware core on a PC.
+ * MemX - port_sim.c : runs the real firmware core on a PC.
  * Host link = stdin/stdout (binary). Virtual chips are modelled at the
  * same level the drivers drive them: SPI transactions, I2C and Microwire
  * pin edges, parallel bus cycles. Delays advance a virtual clock, so the

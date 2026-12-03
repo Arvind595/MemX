@@ -1,5 +1,5 @@
 /*
- * MemProg - drv_mw.c : Microwire EEPROM driver (93C46/56/66/76/86, 93LCxx, 93AAxx)
+ * MemX - drv_mw.c : Microwire EEPROM driver (93C46/56/66/76/86, 93LCxx, 93AAxx)
  *
  *   mp_cfg.addrb = number of address bits for the selected organisation
  *                  93C46: x8=7 x16=6 | 93C56/66: x8=9 x16=8 | 93C76/86: x8=11 x16=10

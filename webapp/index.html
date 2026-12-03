@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MemProg Studio</title>
+<title>MemX</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Crect x=%225%22 y=%225%22 width=%2214%22 height=%2214%22 rx=%222%22 fill=%22%23f2a516%22/%3E%3Cpath d=%22M9 2v3M12 2v3M15 2v3M9 19v3M12 19v3M15 19v3M2 9h3M2 12h3M2 15h3M19 9h3M19 12h3M19 15h3%22 stroke=%22%23f2a516%22 stroke-width=%221.6%22/%3E%3C/svg%3E">
 <meta name="description" content="Read, write, erase, verify and health-check SPI, I2C, Microwire and parallel memories with an Arduino or STM32 programmer.">
 <style>:root{
@@ -237,7 +237,7 @@ table.grid th{color:var(--mut);font-weight:600;font-size:11px;text-transform:upp
 <div id="app">
   <header class="topbar">
     <button class="icon only-narrow" id="btnDrawer" aria-label="Chip panel">☰</button>
-    <div class="brand"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2"/><path d="M9 2v3M12 2v3M15 2v3M9 19v3M12 19v3M15 19v3M2 9h3M2 12h3M2 15h3M19 9h3M19 12h3M19 15h3"/></svg><b>MemProg</b><span>Studio</span></div>
+    <div class="brand"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2"/><path d="M9 2v3M12 2v3M15 2v3M9 19v3M12 19v3M15 19v3M2 9h3M2 12h3M2 15h3M19 9h3M19 12h3M19 15h3"/></svg><b>MemX</b><span>Studio</span></div>
     <div class="conn">
       <select id="connType" aria-label="Connection type">
         <option value="serial">Web Serial</option>
@@ -501,8 +501,8 @@ function entropy(buf, s = 0, e = buf.length) {
 
 /* ---- storage / download -------------------------------------------------- */
 const LS = {
-  get(k, d) { try { const v = localStorage.getItem('memprog.' + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
-  set(k, v) { try { localStorage.setItem('memprog.' + k, JSON.stringify(v)); } catch { } },
+  get(k, d) { try { const v = localStorage.getItem('memx.' + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem('memx.' + k, JSON.stringify(v)); } catch { } },
 };
 function download(data, name, type = 'application/octet-stream') {
   const blob = data instanceof Blob ? data : new Blob(Array.isArray(data) ? data : [data], { type });
@@ -555,7 +555,7 @@ async function confirmBox(title, text, okLabel = 'Continue', danger = false) {
 }
 
 /* ---- proto.js ---- */
-/* ===== proto.js : MemProg wire protocol client (see docs/PROTOCOL.md) ===== */
+/* ===== proto.js : MemX wire protocol client (see docs/PROTOCOL.md) ===== */
 'use strict';
 const CMD = { INFO: 1, CONFIG: 2, READ: 3, WRITE: 4, ERASE_CHIP: 5, ERASE_SECT: 6, READ_ID: 7, SPI_RAW: 8, SDP: 9,
   CRC32: 0x0A, BLANK: 0x0B, I2C_SCAN: 0x0C, BUS_PROBE: 0x0D, VPP_TEST: 0x0E, IDLE: 0x0F };
@@ -671,7 +671,7 @@ class MPClient {
       try { pl = await this.request(CMD.INFO, undefined, 400); break; } catch (e) { err = e; await sleep(150); }
     }
     if (!pl) throw err;
-    if (String.fromCharCode(...pl.slice(0, 4)) !== 'MPRG') throw new MPError(-1, null, 'device answered but is not MemProg');
+    if (String.fromCharCode(...pl.slice(0, 4)) !== 'MPRG') throw new MPError(-1, null, 'device answered but is not MemX');
     const dv = new DataView(pl.buffer, pl.byteOffset);
     this.info = {
       proto: pl[4], fw: pl[5] + '.' + pl[6], board: pl[7], boardName: BOARD[pl[7]] || 'board ' + pl[7],
@@ -771,7 +771,7 @@ class SerialTransport {
   }
 }
 
-/* Python bridge: bridge/memprog_bridge.py relays a WebSocket <-> serial port */
+/* Python bridge: bridge/memx_bridge.py relays a WebSocket <-> serial port */
 class BridgeTransport {
   constructor(url) { this.url = url; this.onData = null; this.ws = null; this.pending = null; }
   _connect() {
@@ -779,7 +779,7 @@ class BridgeTransport {
       const ws = new WebSocket(this.url);
       ws.binaryType = 'arraybuffer';
       ws.onopen = () => { this.ws = ws; res(); };
-      ws.onerror = () => rej(new Error('cannot reach the bridge at ' + this.url + ' – is memprog_bridge.py running?'));
+      ws.onerror = () => rej(new Error('cannot reach the bridge at ' + this.url + ' – is memx_bridge.py running?'));
       ws.onclose = () => { if (this.ws && this.onLost) this.onLost(new Error('bridge closed')); this.ws = null; };
       ws.onmessage = ev => {
         if (typeof ev.data === 'string') {
@@ -876,7 +876,7 @@ class VirtualDevice {
     if (bus === 5) { for (let i = 0; i < m.length; i++) m[i] = (r() * 256) | 0; return; }       /* SRAM power-up noise */
     m.fill(0xFF);
     if (bus === 1) {                     /* SPI flash: bootloader + firmware + config */
-      put(0, 'MPRG'); m[4] = 2; m[5] = 4; put(16, 'MemProg-Boot v2.4 (c) 2026'); code(64, 0x3000);
+      put(0, 'MPRG'); m[4] = 2; m[5] = 4; put(16, 'MemX-Boot v2.4 (c) 2026'); code(64, 0x3000);
       put(0x4000, 'APP!'); code(0x4010, Math.min(0x30000, m.length - 0x4010));
       put(Math.min(0x3F000, m.length - 256), 'wifi_ssid=Workshop\nwifi_channel=6\nserial=MP-2026-0042\n');
     } else if (bus === 3 || bus === 2) { /* serial EEPROM: board identity */
@@ -889,7 +889,7 @@ class VirtualDevice {
       m.set([0xA9, 0xFF, 0x8D, 0x02, 0x60, 0xA9, 0x55, 0x8D, 0x00, 0x60, 0xA9, 0xAA, 0x8D, 0x00, 0x60, 0x4C, 0x05, 0x80], 0);
       if (m.length >= 0x8000) { m[0x7FFC] = 0x00; m[0x7FFD] = 0x80; }
     } else if (bus === 7) {              /* parallel flash: retro BIOS */
-      code(0, Math.min(0x8000, m.length)); put(0x100, 'COPYRIGHT (C) 1994 MEMPROG BIOS V1.07');
+      code(0, Math.min(0x8000, m.length)); put(0x100, 'COPYRIGHT (C) 1994 MEMX BIOS V1.07');
       if (m.length > 0x10) { m[m.length - 16] = 0xEA; m[m.length - 15] = 0x5B; m[m.length - 14] = 0xE0; m[m.length - 13] = 0x00; m[m.length - 12] = 0xF0; }
     } else if (bus === 8) {              /* EPROM: game ROM */
       code(0, Math.min(0x6000, m.length)); put(0x40, 'PRESS START  1 PLAYER  2 PLAYERS'); put(0x80, 'HI-SCORE 0012500');
@@ -1599,7 +1599,7 @@ function fmtDesc(o) {
 function exportText(buf, start, end, o, meta) {
   const parts = [], lab = colLabels(o);
   const W = Math.max(...Array.from(dumpRows(buf, start, Math.min(end, start + o.bpr), o)).flatMap(r => r.cells.map(c => c.length)), ...lab.map(l => l.length));
-  parts.push(`MemProg memory dump\nChip     : ${meta.chip}\nRange    : 0x${hx(start, 6)} - 0x${hx(end - 1, 6)} (${end - start} bytes)\nFormat   : ${fmtDesc(o)}\nCRC32    : ${hx(crc32(buf, start, end), 8)}\nCreated  : ${new Date().toLocaleString()}\n\n`);
+  parts.push(`MemX memory dump\nChip     : ${meta.chip}\nRange    : 0x${hx(start, 6)} - 0x${hx(end - 1, 6)} (${end - start} bytes)\nFormat   : ${fmtDesc(o)}\nCRC32    : ${hx(crc32(buf, start, end), 8)}\nCreated  : ${new Date().toLocaleString()}\n\n`);
   const aw = addrWidth((o.base || 0) + buf.length);
   parts.push((o.addr === 'row' ? 'Row'.padEnd(aw + 2) : 'Address'.padEnd(aw + 2)) + lab.map(l => l.padStart(W)).join(' ') + (o.ascii ? '  ASCII' : '') + '\n');
   let chunk = [];
@@ -1672,7 +1672,7 @@ function exportXLSX(buf, start, end, o, meta, sectors) {
   for (const s of sectors) sr.push('<row>' + cNum(s.index) + cStr('0x' + hx(s.start, 6)) + cStr('0x' + hx(s.end - 1, 6)) + cNum(s.end - s.start) + cStr(s.status) + cNum(s.used) + cNum((100 * s.used / (s.end - s.start)).toFixed(1)) + cStr(hx(s.crc, 8)) + cStr(s.modified ? 'yes' : '') + '</row>');
   const mapSheet = sheet(sr.join(''), [6, 12, 12, 10, 12, 12, 9, 12, 10]);
   const info = [['Chip', meta.chip], ['Bus', meta.bus], ['Chip size', meta.size + ' bytes'], ['Range', `0x${hx(start, 6)} - 0x${hx(end - 1, 6)}`], ['Bytes', end - start],
-    ['Format', fmtDesc(o)], ['CRC32 (range)', hx(crc32(buf, start, end), 8)], ['Source', meta.source || ''], ['Created', new Date().toLocaleString()], ['Tool', 'MemProg Studio']];
+    ['Format', fmtDesc(o)], ['CRC32 (range)', hx(crc32(buf, start, end), 8)], ['Source', meta.source || ''], ['Created', new Date().toLocaleString()], ['Tool', 'MemX']];
   const infoSheet = sheet(info.map(([k, v]) => '<row>' + cStr(k, 1) + (typeof v === 'number' ? cNum(v) : cStr(String(v))) + '</row>').join(''), [18, 48], false);
   const sheets = [...dumpSheets.map((x, i) => ({ name: dumpSheets.length > 1 ? `Dump ${i + 1}` : 'Dump', xml: x })), { name: 'Sector map', xml: mapSheet }, { name: 'Info', xml: infoSheet }];
   const enc = new TextEncoder();
@@ -1714,7 +1714,7 @@ function exportPDF(buf, start, end, o, meta) {
   for (let p = 0; p < pages; p++) {
     const pageNo = 6 + p * 2, contNo = pageNo + 1;
     kids.push(pageNo + ' 0 R');
-    let s = `BT /F2 11 Tf ${M} ${PH - M - 4} Td (${pe('MemProg memory dump - ' + meta.chip)}) Tj ET\n`;
+    let s = `BT /F2 11 Tf ${M} ${PH - M - 4} Td (${pe('MemX memory dump - ' + meta.chip)}) Tj ET\n`;
     s += `BT /F1 8 Tf ${M} ${PH - M - 16} Td (${pe(`Range 0x${hx(start, 6)}-0x${hx(end - 1, 6)}  ${end - start} bytes  ${fmtDesc(o)}  CRC32 ${crc}`)}) Tj ET\n`;
     s += `BT /F1 8 Tf ${PW - M - 70} ${PH - M - 4} Td (${pe(`Page ${p + 1} / ${pages}`)}) Tj ET\n`;
     s += `0.6 w ${M} ${PH - M - 22} m ${PW - M} ${PH - M - 22} l S\n`;
@@ -1722,12 +1722,12 @@ function exportPDF(buf, start, end, o, meta) {
     s += `BT /F1 ${fs.toFixed(2)} Tf ${lead.toFixed(2)} TL ${M} ${PH - M - 22 - 2 * lead - 2} Td\n`;
     for (const l of lines.slice(p * perPage, (p + 1) * perPage)) s += `(${pe(l)}) Tj T*\n`;
     s += 'ET\n';
-    s += `BT /F1 7 Tf ${M} ${M - 14} Td (${pe('Generated by MemProg Studio ' + new Date().toLocaleString())}) Tj ET\n`;
+    s += `BT /F1 7 Tf ${M} ${M - 14} Td (${pe('Generated by MemX ' + new Date().toLocaleString())}) Tj ET\n`;
     objs[pageNo - 1] = `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PW} ${PH}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${contNo} 0 R >>`;
     objs[contNo - 1] = `<< /Length ${s.length} >>\nstream\n${s}endstream`;
   }
   objs[1] = `<< /Type /Pages /Kids [${kids.join(' ')}] /Count ${pages} >>`;
-  objs[4] = '<< /Producer (MemProg Studio) >>';
+  objs[4] = '<< /Producer (MemX) >>';
   let out = '%PDF-1.4\n%\xE2\xE3\xCF\xD3\n';
   const offs = [];
   const bin = [];
@@ -1772,7 +1772,7 @@ function toSRec(buf, start, end, base = 0, recLen = 32) {
     const b = [a.length + data.length + 1, ...a, ...data];
     lines.push('S' + type + b.map(v => hx(v)).join('') + hx((~b.reduce((s, v) => s + v, 0)) & 255));
   };
-  rec(0, 0, Array.from(new TextEncoder().encode('MemProg')), 2);
+  rec(0, 0, Array.from(new TextEncoder().encode('MemX')), 2);
   let count = 0;
   for (let a = start; a < end; a += recLen) {
     const d = buf.subarray(a, Math.min(end, a + recLen));
@@ -2173,7 +2173,7 @@ class HealthRunner {
 /* ---- app_core.js ---- */
 /* ===== app_core.js : state, log, progress, connection, chips, device ops === */
 'use strict';
-const DB = window.MEMPROG_CHIPDB || { chips: [], pinouts: {}, busCodes: {}, flagBits: {} };
+const DB = window.MEMX_CHIPDB || { chips: [], pinouts: {}, busCodes: {}, flagBits: {} };
 const S = {
   cl: null, tr: null, chip: null, buf: new Uint8Array(0), ref: null,
   busy: false, cancel: false, vdev: null, lastHealth: null, cmp: null,
@@ -2338,7 +2338,7 @@ function renderChipInfo() {
     c.vpp && ['VPP', c.vpp + ' V'], c.pkg && ['Package', c.pkg.split('_')[0].toUpperCase()]].filter(Boolean);
   box.innerHTML = '';
   box.append(el('h4', null, c.name), el('table', null, rows.map(([k, v]) => el('tr', null, el('td', null, k), el('td', null, v)))));
-  if (S.cl && !S.cl.supports(c)) box.append(el('div', { class: 'note bad' }, `The connected firmware (${S.cl.info.name}) has no ${BUS_LABEL[c.bus]} driver. Flash the matching sketch (e.g. MemProg_All).`));
+  if (S.cl && !S.cl.supports(c)) box.append(el('div', { class: 'note bad' }, `The connected firmware (${S.cl.info.name}) has no ${BUS_LABEL[c.bus]} driver. Flash the matching sketch (e.g. MemX_All).`));
   for (const [k, t] of voltNotes(c)) box.append(el('div', { class: 'note ' + k }, t));
   if (c.notes) box.append(el('div', { class: 'note' }, c.notes));
 }
@@ -3019,13 +3019,13 @@ function renderHealth(r) {
 }
 function exportHealth() {
   const r = S.lastHealth; if (!r) return;
-  const html = `<!DOCTYPE html><meta charset="utf-8"><title>MemProg health report – ${esc(r.chip)}</title><style>body{font:14px system-ui;margin:24px;color:#222}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #ddd;padding:5px 8px;text-align:left;vertical-align:top}.pass{color:#0a7}.warn{color:#b80}.fail{color:#c22}.v{font-size:28px;font-weight:700}</style>
+  const html = `<!DOCTYPE html><meta charset="utf-8"><title>MemX health report – ${esc(r.chip)}</title><style>body{font:14px system-ui;margin:24px;color:#222}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #ddd;padding:5px 8px;text-align:left;vertical-align:top}.pass{color:#0a7}.warn{color:#b80}.fail{color:#c22}.v{font-size:28px;font-weight:700}</style>
 <h1>Memory health report</h1><p class="v ${r.verdict}">${r.verdict.toUpperCase()} – score ${r.score}/100</p>
 <p>Chip <b>${esc(r.chip)}</b> (${esc(BUS_LABEL[r.bus] || r.bus)}, ${fmtSize(r.size)}) · mode <b>${r.mode}</b> · ${esc(r.board)} · ${new Date(r.started).toLocaleString()} · duration ${fmtTime(r.duration)}</p>
 <table><tr><th>Result</th><th>Test</th><th>Details</th></tr>${r.tests.map(t => `<tr><td class="${t.status}"><b>${t.status.toUpperCase()}</b></td><td>${esc(t.name)}</td><td>${esc(t.detail)}</td></tr>`).join('')}</table>
 <h3>Data-bit errors</h3><table><tr><th></th>${[7, 6, 5, 4, 3, 2, 1, 0].map(b => `<th>D${b}</th>`).join('')}</tr>${[['read 0', r.bits.s0], ['read 1', r.bits.s1], ['unstable', r.bits.flip]].map(([l, a]) => `<tr><td>${l}</td>${[7, 6, 5, 4, 3, 2, 1, 0].map(b => `<td>${a[b]}</td>`).join('')}</tr>`).join('')}</table>
 <h3>Timing</h3><table><tr><th>Operation</th><th>Measured</th><th>Typical</th><th>Max</th></tr>${r.timing.map(t => `<tr><td>${t.op}</td><td>${(+t.measured).toFixed(0)} ${t.unit}</td><td>${t.typ}</td><td>${t.max}</td></tr>`).join('') || '<tr><td colspan=4>–</td></tr>'}</table>
-<h3>Bad addresses (first ${Math.min(200, r.bad.length)})</h3><pre>${r.bad.slice(0, 200).map(b => `0x${hx(b.addr, 6)}  expected ${hx(b.exp)}  got ${hx(b.got)}  ${b.kind}`).join('\n') || 'none'}</pre><p style="color:#888">MemProg Studio</p>`;
+<h3>Bad addresses (first ${Math.min(200, r.bad.length)})</h3><pre>${r.bad.slice(0, 200).map(b => `0x${hx(b.addr, 6)}  expected ${hx(b.exp)}  got ${hx(b.got)}  ${b.kind}`).join('\n') || 'none'}</pre><p style="color:#888">MemX</p>`;
   const name = `health_${r.chip.split(/[ /]/)[0]}_${stamp()}`;
   download(new Blob([html], { type: 'text/html' }), name + '.html');
   download(new Blob([JSON.stringify(r, null, 1)], { type: 'application/json' }), name + '.json');
@@ -3039,7 +3039,7 @@ const BOARDS = {
   f411: { name: 'STM32F411 Black Pill', v: 3.3, data: ['PB0', 'PB1', 'PB2', 'PB3', 'PB4', 'PB6', 'PB7', 'PB10'], addr: i => i < 8 ? 'PA' + i : i < 20 ? `595#${((i - 8) >> 3) + 1} Q${String.fromCharCode(65 + ((i - 8) & 7))} (pin ${[15, 1, 2, 3, 4, 5, 6, 7][(i - 8) & 7]})` : '–',
     CE: 'PA8', OE: 'PA9', WE: 'PA10', VPP: 'VPP module (EN = PB5)', VCCHI: '595#2 QG → VCC switch', CS: 'PA15', SO: 'PB14', SI: 'PB15', SCK: 'PB13', SDA: 'PB8 + 4.7k pull-up', SCL: 'PB9 + 4.7k pull-up',
     chain: [['PB15', '595#1 SER (14)'], ['PB13', 'SRCLK (11) of both 595s'], ['PB12', 'RCLK (12) of both 595s'], ['595#1 QH\' (9)', '595#2 SER (14)'], ['GND', '/OE (13)'], ['3.3 V', '/SRCLR (10) and VCC (16)']] },
-  mega: { name: 'Arduino Mega 2560 (MemProg_Generic)', v: 5, data: ['22', '23', '24', '25', '26', '27', '28', '29'].map(p => 'D' + p), addr: i => i < 20 ? 'D' + (30 + i) : '–',
+  mega: { name: 'Arduino Mega 2560 (MemX_Generic)', v: 5, data: ['22', '23', '24', '25', '26', '27', '28', '29'].map(p => 'D' + p), addr: i => i < 20 ? 'D' + (30 + i) : '–',
     CE: 'D2', OE: 'D3', WE: 'D4', VPP: 'VPP module (EN = D5)', VCCHI: 'D6 → VCC switch', CS: 'D53', SO: 'D50 (MISO)', SI: 'D51 (MOSI)', SCK: 'D52 (SCK)', SDA: 'D20 + 4.7k pull-up', SCL: 'D21 + 4.7k pull-up', chain: [] },
 };
 function pinRole(fn, chip, B) {
@@ -3090,7 +3090,7 @@ function renderWiring() {
   if (chip.bus === 'i2c') notes.append(el('div', null, 'I2C needs 4.7 kΩ pull-ups from SDA and SCL to the chip VCC (internal pull-ups are too weak above 100 kHz).'));
   if (chip.bus === 'par_eprom' && (chip.flags || []).includes('OE_VPP')) notes.append(el('div', { class: 'warn' }, 'OE#/VPP adapter: OE# signal → 4.7 kΩ → chip pin; VPP module output → Schottky diode → chip pin; BAT85 from the MCU side of the resistor to +5 V. See docs/HARDWARE.md.'));
   notes.append(el('div', null, 'Put a 100 nF capacitor across the chip VCC/GND pins. Insert or remove chips only with the programmer idle (badge not blinking).'));
-  if ($('#wBoard').value === 'mega') notes.append(el('div', { class: 'warn' }, 'Mega pin map is the MemProg_Generic sketch preset (port_arduino_generic.cpp); change the PIN TABLE there to rewire.'));
+  if ($('#wBoard').value === 'mega') notes.append(el('div', { class: 'warn' }, 'Mega pin map is the MemX_Generic sketch preset (port_arduino_generic.cpp); change the PIN TABLE there to rewire.'));
   const left = el('div', { html: svg }), right = el('div', null, tbl);
   out.append(el('div', { class: 'wgrid' }, left, right), notes);
   $('#wNote').textContent = `${pins.length}-pin ${chip.pkg.split('_')[0].toUpperCase()} · ${B.v} V logic`;
@@ -3390,7 +3390,7 @@ function init() {
   $('#cmpChip').onclick = () => runOp('Compare', async () => { const d = await io.read(0, S.chip.size, (fr, b) => progress(fr, 'reading for compare', b)); switchTab('compare'); renderCompare(d, 'chip'); });
   $('#cmpExport').onclick = () => { const c = S.cmp; if (!c) return; download(new Blob(['start,end,length,buffer,' + c.label + '\r\n' + c.r.ranges.map(([s, e]) => `0x${hx(s, 6)},0x${hx(e - 1, 6)},${e - s},${Array.from(S.buf.subarray(s, Math.min(e, s + 16)), x => hx(x)).join(' ')},${Array.from(c.other.subarray(s, Math.min(e, s + 16)), x => hx(x)).join(' ')}`).join('\r\n')], { type: 'text/csv' }), `diff_${stamp()}.csv`); };
   $('#btnLogClear').onclick = () => { $('#logOut').innerHTML = ''; logN = 0; };
-  $('#btnLogSave').onclick = () => download(new Blob([$('#logOut').innerText], { type: 'text/plain' }), `memprog_log_${stamp()}.txt`);
+  $('#btnLogSave').onclick = () => download(new Blob([$('#logOut').innerText], { type: 'text/plain' }), `memx_log_${stamp()}.txt`);
   $('#btnDrawer').onclick = () => $('#side').classList.toggle('open');
   $('#side').addEventListener('click', e => { if (e.target.closest('.ci')) $('#side').classList.remove('open'); });
   window.addEventListener('resize', () => { if ($('#pane-map').classList.contains('active')) renderMap(); });
@@ -3412,7 +3412,7 @@ function init() {
   /* initial chip */
   const last = LS.get('chip', 'W25Q64'), c = allChips().find(x => x.name === last) || DB.chips.find(x => x.name === 'W25Q64') || DB.chips[0];
   if (c) selectChip(c, true);
-  log(`MemProg Studio ready · ${DB.chips.length} chips in database · ${SerialTransport.available() ? 'Web Serial available' : 'no Web Serial in this browser – use the Python bridge or the simulator'}`);
+  log(`MemX ready · ${DB.chips.length} chips in database · ${SerialTransport.available() ? 'Web Serial available' : 'no Web Serial in this browser – use the Python bridge or the simulator'}`);
   if (!SerialTransport.available()) toast('This browser has no Web Serial. Use Chrome/Edge on a computer, the Python bridge, or try the Simulator.', 'warn', 7000);
 }
 document.addEventListener('DOMContentLoaded', init);

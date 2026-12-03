@@ -1,5 +1,5 @@
 /*
- * MemProg - port_stm32f411.c : STM32F411CEU6 "Black Pill" (WeAct), STM32CubeIDE / HAL
+ * MemX - port_stm32f411.c : STM32F411CEU6 "Black Pill" (WeAct), STM32CubeIDE / HAL
  * Host link: USB FS CDC (virtual COM port), 3.3 V logic, 5 V tolerant data inputs.
  *
  *  MCU pin      Signal                       Notes
@@ -36,7 +36,7 @@
 #include <string.h>
 
 #ifndef MP_SKETCH_NAME
-#define MP_SKETCH_NAME "MemProg_F411"
+#define MP_SKETCH_NAME "MemX_F411"
 #endif
 
 /* ---- pin helpers --------------------------------------------------------- */

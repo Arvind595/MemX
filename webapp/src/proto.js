@@ -1,4 +1,4 @@
-/* ===== proto.js : MemProg wire protocol client (see docs/PROTOCOL.md) ===== */
+/* ===== proto.js : MemX wire protocol client (see docs/PROTOCOL.md) ===== */
 'use strict';
 const CMD = { INFO: 1, CONFIG: 2, READ: 3, WRITE: 4, ERASE_CHIP: 5, ERASE_SECT: 6, READ_ID: 7, SPI_RAW: 8, SDP: 9,
   CRC32: 0x0A, BLANK: 0x0B, I2C_SCAN: 0x0C, BUS_PROBE: 0x0D, VPP_TEST: 0x0E, IDLE: 0x0F };
@@ -114,7 +114,7 @@ class MPClient {
       try { pl = await this.request(CMD.INFO, undefined, 400); break; } catch (e) { err = e; await sleep(150); }
     }
     if (!pl) throw err;
-    if (String.fromCharCode(...pl.slice(0, 4)) !== 'MPRG') throw new MPError(-1, null, 'device answered but is not MemProg');
+    if (String.fromCharCode(...pl.slice(0, 4)) !== 'MPRG') throw new MPError(-1, null, 'device answered but is not MemX');
     const dv = new DataView(pl.buffer, pl.byteOffset);
     this.info = {
       proto: pl[4], fw: pl[5] + '.' + pl[6], board: pl[7], boardName: BOARD[pl[7]] || 'board ' + pl[7],

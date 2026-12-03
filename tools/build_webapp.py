@@ -22,6 +22,6 @@ if __name__ == "__main__":
     open(out, "w", encoding="utf-8").write(build())
     print("webapp/index.html", os.path.getsize(out), "bytes")
     if "--standalone" in sys.argv:
-        p = os.path.join(SRC, "..", "MemProg_Studio_standalone.html")
+        p = os.path.join(SRC, "..", "MemX_standalone.html")
         open(p, "w", encoding="utf-8").write(build(True))
         print("standalone", os.path.getsize(p), "bytes")

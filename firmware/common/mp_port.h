@@ -1,8 +1,8 @@
 /*
- * MemProg - mp_port.h
+ * MemX - mp_port.h
  *
  * The ONLY layer that knows about a particular MCU / board.
- * To move MemProg to another microcontroller, copy ports/port_template.c,
+ * To move MemX to another microcontroller, copy ports/port_template.c,
  * implement these functions for your pins, and keep every other file as is.
  *
  * Conventions

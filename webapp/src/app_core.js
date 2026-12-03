@@ -1,6 +1,6 @@
 /* ===== app_core.js : state, log, progress, connection, chips, device ops === */
 'use strict';
-const DB = window.MEMPROG_CHIPDB || { chips: [], pinouts: {}, busCodes: {}, flagBits: {} };
+const DB = window.MEMX_CHIPDB || { chips: [], pinouts: {}, busCodes: {}, flagBits: {} };
 const S = {
   cl: null, tr: null, chip: null, buf: new Uint8Array(0), ref: null,
   busy: false, cancel: false, vdev: null, lastHealth: null, cmp: null,
@@ -165,7 +165,7 @@ function renderChipInfo() {
     c.vpp && ['VPP', c.vpp + ' V'], c.pkg && ['Package', c.pkg.split('_')[0].toUpperCase()]].filter(Boolean);
   box.innerHTML = '';
   box.append(el('h4', null, c.name), el('table', null, rows.map(([k, v]) => el('tr', null, el('td', null, k), el('td', null, v)))));
-  if (S.cl && !S.cl.supports(c)) box.append(el('div', { class: 'note bad' }, `The connected firmware (${S.cl.info.name}) has no ${BUS_LABEL[c.bus]} driver. Flash the matching sketch (e.g. MemProg_All).`));
+  if (S.cl && !S.cl.supports(c)) box.append(el('div', { class: 'note bad' }, `The connected firmware (${S.cl.info.name}) has no ${BUS_LABEL[c.bus]} driver. Flash the matching sketch (e.g. MemX_All).`));
   for (const [k, t] of voltNotes(c)) box.append(el('div', { class: 'note ' + k }, t));
   if (c.notes) box.append(el('div', { class: 'note' }, c.notes));
 }

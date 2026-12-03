@@ -1,5 +1,5 @@
 /*
- * MemProg - universal memory programmer
+ * MemX - universal memory programmer
  * mp_protocol.h : wire protocol shared by every firmware build, the webapp,
  *                 the Python bridge/CLI and the simulators.
  *

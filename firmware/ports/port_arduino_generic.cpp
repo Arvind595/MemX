@@ -1,5 +1,5 @@
 /*
- * MemProg - port_arduino_generic.cpp : portable port using only the Arduino API
+ * MemX - port_arduino_generic.cpp : portable port using only the Arduino API
  * (pinMode / digitalWrite / digitalRead / SPI library).  Runs on any board with
  * an Arduino core: Mega 2560, Leonardo, Due, ESP32, ESP8266, RP2040 (Pico),
  * STM32duino, Teensy ...  Slower than the hand-tuned ports, but every pin is
@@ -22,7 +22,7 @@
 #define MP_SERIAL_BAUD 1000000UL
 #endif
 #ifndef MP_SKETCH_NAME
-#define MP_SKETCH_NAME "MemProg_Generic"
+#define MP_SKETCH_NAME "MemX_Generic"
 #endif
 #define NOPIN 255
 

@@ -1,4 +1,4 @@
-# MemProg: universal memory programmer (Arduino / STM32 + local webapp)
+# MemX: universal memory programmer (Arduino / STM32 + local webapp)
 
 Read, write, erase, verify and **health-check** serial and parallel memory chips. A browser app runs
 locally and talks to a small Arduino or STM32 board over USB.
@@ -6,8 +6,8 @@ locally and talks to a small Arduino or STM32 board over USB.
 ```
 webapp/index.html ──Web Serial──┐                ┌── SPI ──── 25xxx flash / EEPROM / FRAM
        (Chrome/Edge)            ├── USB ──► MCU ─┼── I2C ──── 24Cxx EEPROM / FRAM
- any browser ──WebSocket──► bridge/memprog_bridge.py ┘ ├── µWire ── 93Cxx EEPROM
- scripts ──► tools/memprog_cli.py ─────────────────┘   └── parallel (3×74HC595) ── 28C, 29F/39SF,
+ any browser ──WebSocket──► bridge/memx_bridge.py ┘ ├── µWire ── 93Cxx EEPROM
+ scripts ──► tools/memx_cli.py ─────────────────┘   └── parallel (3×74HC595) ── 28C, 29F/39SF,
                                                             27C EPROM, SRAM, NVSRAM, parallel FRAM
 ```
 
@@ -16,25 +16,25 @@ webapp/index.html ──Web Serial──┐                ┌── SPI ──�
 1. **Try it with no hardware.** Open `webapp/index.html` in Chrome or Edge, pick **Simulator**,
    press Connect, and try Read, the viewer, Health check and Export. To see a failure report, set a
    fault in Tools › Simulator.
-2. **Arduino Uno/Nano.** Open `firmware/arduino/MemProg_All/MemProg_All.ino`, select board *Arduino
+2. **Arduino Uno/Nano.** Open `firmware/arduino/MemX_All/MemX_All.ino`, select board *Arduino
    Uno*, upload, and wire it as in `docs/HARDWARE.md`. In the webapp choose **Web Serial**, set 1000000
    baud and Connect.
-3. **STM32F411 Black Pill.** Follow `firmware/stm32/MemProg_F411/README_CUBEIDE.md` (STM32CubeIDE or
+3. **STM32F411 Black Pill.** Follow `firmware/stm32/MemX_F411/README_CUBEIDE.md` (STM32CubeIDE or
    `make`). It enumerates as a USB COM port; the baud setting doesn't matter.
 4. **Firefox / Safari / phone on your LAN.** Run `pip install pyserial websockets`, then
-   `python3 bridge/memprog_bridge.py --open` (add `--lan` for other devices), and choose **Python bridge**.
+   `python3 bridge/memx_bridge.py --open` (add `--lan` for other devices), and choose **Python bridge**.
 
 ## Firmware: one sketch per interface, or all in one
 
 | Sketch / project | Interfaces | Board | Flash / RAM |
 |---|---|---|---|
-| `arduino/MemProg_All` | SPI, I2C, Microwire, Parallel | Uno / Nano | 14.3 KB / 713 B |
-| `arduino/MemProg_SPI` | SPI flash, EEPROM, FRAM | Uno / Nano | 7.6 KB |
-| `arduino/MemProg_I2C` | I2C EEPROM, FRAM | Uno / Nano | 7.4 KB |
-| `arduino/MemProg_Microwire` | 93Cxx | Uno / Nano | 7.4 KB |
-| `arduino/MemProg_Parallel` | 28C / 29F / 39SF / 27C / SRAM | Uno / Nano + 3×595 | 9.5 KB |
-| `arduino/MemProg_Generic` | all | **any Arduino-core MCU**: Mega 2560, Pico, ESP32… (edit the pin table) | 15.4 KB |
-| `stm32/MemProg_F411` | all (toggle in `mp_build_config.h`) | STM32F411 Black Pill, HAL / CubeIDE | 24 KB |
+| `arduino/MemX_All` | SPI, I2C, Microwire, Parallel | Uno / Nano | 14.3 KB / 713 B |
+| `arduino/MemX_SPI` | SPI flash, EEPROM, FRAM | Uno / Nano | 7.6 KB |
+| `arduino/MemX_I2C` | I2C EEPROM, FRAM | Uno / Nano | 7.4 KB |
+| `arduino/MemX_Microwire` | 93Cxx | Uno / Nano | 7.4 KB |
+| `arduino/MemX_Parallel` | 28C / 29F / 39SF / 27C / SRAM | Uno / Nano + 3×595 | 9.5 KB |
+| `arduino/MemX_Generic` | all | **any Arduino-core MCU**: Mega 2560, Pico, ESP32… (edit the pin table) | 15.4 KB |
+| `stm32/MemX_F411` | all (toggle in `mp_build_config.h`) | STM32F411 Black Pill, HAL / CubeIDE | 24 KB |
 
 Every build speaks the same protocol. The webapp reads the board's capabilities and greys out chips
 the flashed sketch cannot drive. Each sketch contains:
@@ -120,10 +120,10 @@ Esc cancels a running operation · Tab switches hex↔ASCII · Enter edits a val
 
 ```
 pip install pyserial
-python3 tools/memprog_cli.py ports
-python3 tools/memprog_cli.py -p COM5 -c W25Q64 detect
-python3 tools/memprog_cli.py -p /dev/ttyUSB0 -c AT28C256 write rom.bin --verify
-python3 tools/memprog_cli.py -p /dev/ttyACM0 -c 24C256 read dump.bin
+python3 tools/memx_cli.py ports
+python3 tools/memx_cli.py -p COM5 -c W25Q64 detect
+python3 tools/memx_cli.py -p /dev/ttyUSB0 -c AT28C256 write rom.bin --verify
+python3 tools/memx_cli.py -p /dev/ttyACM0 -c 24C256 read dump.bin
 ```
 
 ## Tests
@@ -134,7 +134,7 @@ python3 tools/memprog_cli.py -p /dev/ttyACM0 -c 24C256 read dump.bin
 | `python3 tests/webapp_e2e.py` | headless Chrome over the whole webapp with the built-in simulator: formats, find, write/verify, SDP, health check with injected faults, xlsx/csv/txt/pdf export: 40 checks |
 | `python3 tests/bridge_e2e.py` | browser → WebSocket bridge → C firmware core, write+verify+health for 8 chip families |
 | `tests/arduino_compile_check.sh <ArduinoCore-avr>` | compiles every sketch with avr-gcc |
-| `make -C firmware/stm32/MemProg_F411` | builds the STM32 firmware |
+| `make -C firmware/stm32/MemX_F411` | builds the STM32 firmware |
 
 ## Layout
 

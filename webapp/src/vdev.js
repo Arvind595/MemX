@@ -63,7 +63,7 @@ class VirtualDevice {
     if (bus === 5) { for (let i = 0; i < m.length; i++) m[i] = (r() * 256) | 0; return; }       /* SRAM power-up noise */
     m.fill(0xFF);
     if (bus === 1) {                     /* SPI flash: bootloader + firmware + config */
-      put(0, 'MPRG'); m[4] = 2; m[5] = 4; put(16, 'MemProg-Boot v2.4 (c) 2026'); code(64, 0x3000);
+      put(0, 'MPRG'); m[4] = 2; m[5] = 4; put(16, 'MemX-Boot v2.4 (c) 2026'); code(64, 0x3000);
       put(0x4000, 'APP!'); code(0x4010, Math.min(0x30000, m.length - 0x4010));
       put(Math.min(0x3F000, m.length - 256), 'wifi_ssid=Workshop\nwifi_channel=6\nserial=MP-2026-0042\n');
     } else if (bus === 3 || bus === 2) { /* serial EEPROM: board identity */
@@ -76,7 +76,7 @@ class VirtualDevice {
       m.set([0xA9, 0xFF, 0x8D, 0x02, 0x60, 0xA9, 0x55, 0x8D, 0x00, 0x60, 0xA9, 0xAA, 0x8D, 0x00, 0x60, 0x4C, 0x05, 0x80], 0);
       if (m.length >= 0x8000) { m[0x7FFC] = 0x00; m[0x7FFD] = 0x80; }
     } else if (bus === 7) {              /* parallel flash: retro BIOS */
-      code(0, Math.min(0x8000, m.length)); put(0x100, 'COPYRIGHT (C) 1994 MEMPROG BIOS V1.07');
+      code(0, Math.min(0x8000, m.length)); put(0x100, 'COPYRIGHT (C) 1994 MEMX BIOS V1.07');
       if (m.length > 0x10) { m[m.length - 16] = 0xEA; m[m.length - 15] = 0x5B; m[m.length - 14] = 0xE0; m[m.length - 13] = 0x00; m[m.length - 12] = 0xF0; }
     } else if (bus === 8) {              /* EPROM: game ROM */
       code(0, Math.min(0x6000, m.length)); put(0x40, 'PRESS START  1 PLAYER  2 PLAYERS'); put(0x80, 'HI-SCORE 0012500');

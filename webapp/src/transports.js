@@ -32,7 +32,7 @@ class SerialTransport {
   }
 }
 
-/* Python bridge: bridge/memprog_bridge.py relays a WebSocket <-> serial port */
+/* Python bridge: bridge/memx_bridge.py relays a WebSocket <-> serial port */
 class BridgeTransport {
   constructor(url) { this.url = url; this.onData = null; this.ws = null; this.pending = null; }
   _connect() {
@@ -40,7 +40,7 @@ class BridgeTransport {
       const ws = new WebSocket(this.url);
       ws.binaryType = 'arraybuffer';
       ws.onopen = () => { this.ws = ws; res(); };
-      ws.onerror = () => rej(new Error('cannot reach the bridge at ' + this.url + ' – is memprog_bridge.py running?'));
+      ws.onerror = () => rej(new Error('cannot reach the bridge at ' + this.url + ' – is memx_bridge.py running?'));
       ws.onclose = () => { if (this.ws && this.onLost) this.onLost(new Error('bridge closed')); this.ws = null; };
       ws.onmessage = ev => {
         if (typeof ev.data === 'string') {

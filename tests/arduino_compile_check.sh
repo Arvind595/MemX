@@ -5,7 +5,7 @@
 set -e
 CORE=${1:?path to ArduinoCore-avr}
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
-OUT=${TMPDIR:-/tmp}/memprog_avr
+OUT=${TMPDIR:-/tmp}/memx_avr
 FLAGS="-mmcu=atmega328p -DF_CPU=16000000L -DARDUINO=10819 -DARDUINO_AVR_UNO -DARDUINO_ARCH_AVR -Os -ffunction-sections -fdata-sections"
 INC="-I$CORE/cores/arduino -I$CORE/variants/standard -I$CORE/libraries/SPI/src"
 rm -rf "$OUT"; mkdir -p "$OUT/core"

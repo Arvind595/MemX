@@ -99,8 +99,8 @@ function entropy(buf, s = 0, e = buf.length) {
 
 /* ---- storage / download -------------------------------------------------- */
 const LS = {
-  get(k, d) { try { const v = localStorage.getItem('memprog.' + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
-  set(k, v) { try { localStorage.setItem('memprog.' + k, JSON.stringify(v)); } catch { } },
+  get(k, d) { try { const v = localStorage.getItem('memx.' + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem('memx.' + k, JSON.stringify(v)); } catch { } },
 };
 function download(data, name, type = 'application/octet-stream') {
   const blob = data instanceof Blob ? data : new Blob(Array.isArray(data) ? data : [data], { type });

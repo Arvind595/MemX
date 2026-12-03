@@ -1,5 +1,5 @@
 /*
- * MemProg - drv_par.c : parallel memory driver
+ * MemX - drv_par.c : parallel memory driver
  *   MP_BUS_PAR_SRAM   : 6116, 6264, 62256, 628128, AS6C4008, parallel FRAM, NVSRAM
  *   MP_BUS_PAR_EEPROM : 28C16/64/256/010, AT29C (page write, optional SDP)
  *   MP_BUS_PAR_FLASH  : JEDEC flash 29F010/040, SST39SF010/020/040 (byte program,

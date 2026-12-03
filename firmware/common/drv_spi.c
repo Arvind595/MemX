@@ -1,5 +1,5 @@
 /*
- * MemProg - drv_spi.c : SPI interface driver
+ * MemX - drv_spi.c : SPI interface driver
  *   MP_BUS_SPI_NOR    : 25-series serial NOR flash (W25Q, MX25L, GD25Q, AT25SF, SST25/26 ...)
  *   MP_BUS_SPI_EEPROM : 25xxx EEPROM (25LC, M95, AT25) and FM25/MB85RS FRAM (MP_F_NO_POLL)
  * Uses only port_spi_*() from mp_port.h.

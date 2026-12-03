@@ -1,0 +1,4 @@
+firmware/sim/memx_sim
+firmware/sim/memx_sim.exe
+firmware/stm32/*/build/
+__pycache__/

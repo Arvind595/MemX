@@ -41,13 +41,13 @@ WIRING = {
 }
 
 SKETCHES = {
-    "MemProg_All":       dict(spi=1, i2c=1, mw=1, par=1, data=256),
-    "MemProg_SPI":       dict(spi=1, i2c=0, mw=0, par=0, data=256),
-    "MemProg_I2C":       dict(spi=0, i2c=1, mw=0, par=0, data=256),
-    "MemProg_Microwire": dict(spi=0, i2c=0, mw=1, par=0, data=256),
-    "MemProg_Parallel":  dict(spi=0, i2c=0, mw=0, par=1, data=256),
+    "MemX_All":       dict(spi=1, i2c=1, mw=1, par=1, data=256),
+    "MemX_SPI":       dict(spi=1, i2c=0, mw=0, par=0, data=256),
+    "MemX_I2C":       dict(spi=0, i2c=1, mw=0, par=0, data=256),
+    "MemX_Microwire": dict(spi=0, i2c=0, mw=1, par=0, data=256),
+    "MemX_Parallel":  dict(spi=0, i2c=0, mw=0, par=1, data=256),
     # any Arduino-core board (Mega 2560, RP2040, ESP32 ...): pins in port_arduino_generic.cpp
-    "MemProg_Generic":   dict(spi=1, i2c=1, mw=1, par=1, data=256, port="port_arduino_generic.cpp"),
+    "MemX_Generic":   dict(spi=1, i2c=1, mw=1, par=1, data=256, port="port_arduino_generic.cpp"),
 }
 
 GENERIC_NOTE = """// Generic Arduino build: pin numbers live in port_arduino_generic.cpp (PIN TABLE).
@@ -55,7 +55,7 @@ GENERIC_NOTE = """// Generic Arduino build: pin numbers live in port_arduino_gen
 """
 
 CONFIG_TMPL = """/*
- * MemProg build configuration for sketch {name}
+ * MemX build configuration for sketch {name}
  * Enable only the interfaces you wire up; the webapp reads them back from
  * the board (INFO caps) and greys out chips this build cannot drive.
  */
@@ -75,10 +75,10 @@ CONFIG_TMPL = """/*
 """
 
 INO_TMPL = """/*
- * {name} - MemProg firmware for Arduino Uno / Nano (ATmega328P)
+ * {name} - MemX firmware for Arduino Uno / Nano (ATmega328P)
  * Interfaces in this build: {ifaces}
  *
- * Host: webapp/index.html (Web Serial or Python bridge) or tools/memprog_cli.py
+ * Host: webapp/index.html (Web Serial or Python bridge) or tools/memx_cli.py
  * Serial: {baud} baud (set the same value in the webapp)
  *
  * Files in this sketch
@@ -134,7 +134,7 @@ def main():
         print("sketch", name, "->", ", ".join(names[k] for k in on))
 
     # STM32CubeIDE project (all interfaces, flip MP_ENABLE_* in Core/Inc/mp_build_config.h)
-    proj = os.path.join(FW, "stm32", "MemProg_F411")
+    proj = os.path.join(FW, "stm32", "MemX_F411")
     if os.path.isdir(proj):
         for h in hdrs:
             copy(os.path.join(COMMON, h), os.path.join(proj, "Core", "Inc"))

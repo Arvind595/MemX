@@ -9,9 +9,9 @@ import os, random, struct, sys, zlib
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "tools"))
-from memprog_cli import Client, ProcTransport, MPError, load_db, find_chip, CMD, crc16  # noqa: E402
+from memx_cli import Client, ProcTransport, MPError, load_db, find_chip, CMD, crc16  # noqa: E402
 
-SIM = os.path.join(HERE, "..", "firmware", "sim", "memprog_sim")
+SIM = os.path.join(HERE, "..", "firmware", "sim", "memx_sim")
 DB = load_db()
 rnd = random.Random(1234)
 passed = failed = 0

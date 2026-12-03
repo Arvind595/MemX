@@ -4,8 +4,8 @@
 import os, subprocess, sys, time
 from playwright.sync_api import sync_playwright
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
-SIM = os.path.join(ROOT, "firmware", "sim", "memprog_sim")
-br_proc = subprocess.Popen([sys.executable, os.path.join(ROOT, "bridge", "memprog_bridge.py"), "--sim", SIM, "--port", "18765", "--http-port", "18080"],
+SIM = os.path.join(ROOT, "firmware", "sim", "memx_sim")
+br_proc = subprocess.Popen([sys.executable, os.path.join(ROOT, "bridge", "memx_bridge.py"), "--sim", SIM, "--port", "18765", "--http-port", "18080"],
                            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
 time.sleep(1.5)
 ok = fail = 0

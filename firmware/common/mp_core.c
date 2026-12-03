@@ -1,5 +1,5 @@
 /*
- * MemProg - mp_core.c : frame parser, command dispatcher, generic helpers.
+ * MemX - mp_core.c : frame parser, command dispatcher, generic helpers.
  * Board independent. Talks to hardware only through mp_port.h and drivers.
  */
 #include <string.h>
