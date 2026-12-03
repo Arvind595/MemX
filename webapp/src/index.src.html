@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MemProg Studio</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Crect x=%225%22 y=%225%22 width=%2214%22 height=%2214%22 rx=%222%22 fill=%22%23f2a516%22/%3E%3Cpath d=%22M9 2v3M12 2v3M15 2v3M9 19v3M12 19v3M15 19v3M2 9h3M2 12h3M2 15h3M19 9h3M19 12h3M19 15h3%22 stroke=%22%23f2a516%22 stroke-width=%221.6%22/%3E%3C/svg%3E">
+<meta name="description" content="Read, write, erase, verify and health-check SPI, I2C, Microwire and parallel memories with an Arduino or STM32 programmer.">
+<style>/*@@CSS@@*/</style>
+</head>
+<body>
+<div id="app">
+  <header class="topbar">
+    <button class="icon only-narrow" id="btnDrawer" aria-label="Chip panel">☰</button>
+    <div class="brand"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2"/><path d="M9 2v3M12 2v3M15 2v3M9 19v3M12 19v3M15 19v3M2 9h3M2 12h3M2 15h3M19 9h3M19 12h3M19 15h3"/></svg><b>MemProg</b><span>Studio</span></div>
+    <div class="conn">
+      <select id="connType" aria-label="Connection type">
+        <option value="serial">Web Serial</option>
+        <option value="bridge">Python bridge</option>
+        <option value="sim">Simulator</option>
+      </select>
+      <select id="baud" aria-label="Baud rate" title="Arduino UART baud (USB CDC boards ignore it)">
+        <option>1000000</option><option>500000</option><option>250000</option><option>115200</option>
+      </select>
+      <input id="bridgeUrl" class="hidden" value="ws://localhost:8765" aria-label="Bridge URL" size="18">
+      <select id="bridgePort" class="hidden" aria-label="Bridge serial port"><option value="">(refresh)</option></select>
+      <button id="btnConnect" class="primary">Connect</button>
+      <span id="devBadge" class="badge off" title="Not connected"><i></i><span>offline</span></span>
+    </div>
+    <div class="spacer"></div>
+    <div class="filebtns">
+      <button id="btnOpen" title="Open .bin / .hex / .s19 into the buffer (Ctrl+O)">Open</button>
+      <button id="btnSaveImg" title="Save buffer as .bin / .hex / .s19 (Ctrl+S)">Save</button>
+      <button id="btnExport" title="Export memory map: Excel, CSV, text, PDF">Export</button>
+      <button id="btnSettings" class="icon" aria-label="Settings" title="Settings">⚙</button>
+    </div>
+  </header>
+
+  <aside class="side" id="side">
+    <section class="card">
+      <div class="sec-title">Chip <span id="chipCount" class="muted"></span></div>
+      <input id="chipSearch" type="search" placeholder="Search name, maker, ID…" aria-label="Search chips">
+      <div id="catChips" class="pills"></div>
+      <div id="chipList" class="chiplist" role="listbox" aria-label="Chips"></div>
+      <div id="chipInfo" class="chipinfo"></div>
+      <div class="btnrow">
+        <button id="btnDetect" title="Read JEDEC / software ID / I2C scan and pick the chip">Auto-detect</button>
+        <button id="btnCustom" title="Define a chip that is not in the list">Custom chip…</button>
+      </div>
+    </section>
+    <section class="card">
+      <div class="sec-title">Device</div>
+      <div class="opgrid">
+        <button class="op" id="opRead"><b>Read</b><small>chip → buffer</small></button>
+        <button class="op" id="opWrite"><b>Write</b><small>buffer → chip</small></button>
+        <button class="op" id="opVerify"><b>Verify</b><small>compare</small></button>
+        <button class="op danger" id="opErase"><b>Erase</b><small>chip / range</small></button>
+        <button class="op" id="opBlank"><b>Blank check</b><small>all 0xFF?</small></button>
+        <button class="op" id="opHealth"><b>Health check</b><small>quality test</small></button>
+      </div>
+      <details class="opts" open>
+        <summary>Range &amp; options</summary>
+        <label class="chk"><input type="checkbox" id="optWhole" checked> Whole chip</label>
+        <div class="range2"><label>Start <input id="optStart" value="0" spellcheck="false"></label><label>Length <input id="optLen" value="" spellcheck="false"></label></div>
+        <label class="chk"><input type="checkbox" id="optEraseFirst" checked> Erase before write (flash)</label>
+        <label class="chk"><input type="checkbox" id="optVerify" checked> Verify after write</label>
+        <label class="chk"><input type="checkbox" id="optSkipFF" checked> Skip blank (0xFF) blocks on flash/EPROM</label>
+        <label class="chk"><input type="checkbox" id="optChanged"> Only write blocks that differ from last read</label>
+        <label class="chk"><input type="checkbox" id="optSdpWrite"> SDP-protected write (28C/29C)</label>
+      </details>
+    </section>
+  </aside>
+
+  <main class="main">
+    <nav class="tabs" role="tablist">
+      <button class="tab active" data-tab="hex">Viewer</button>
+      <button class="tab" data-tab="map">Memory map</button>
+      <button class="tab" data-tab="health">Health</button>
+      <button class="tab" data-tab="wiring">Wiring</button>
+      <button class="tab" data-tab="compare">Compare</button>
+      <button class="tab" data-tab="tools">Tools</button>
+      <button class="tab" data-tab="log">Log <span id="logCount" class="cnt"></span></button>
+    </nav>
+
+    <section class="pane active" id="pane-hex">
+      <div class="toolbar">
+        <label>View <select id="vFormat"><option value="hex">Hex</option><option value="bin">Binary</option><option value="oct">Octal</option><option value="udec">Decimal</option><option value="sdec">Signed dec</option><option value="ascii">ASCII</option></select></label>
+        <label>Group <select id="vGroup"><option value="nib">4-bit</option><option value="1" selected>1 byte</option><option value="2">2 bytes</option><option value="4">4 bytes</option><option value="8">8 bytes</option></select></label>
+        <label>Endian <select id="vEndian"><option value="le">Little</option><option value="be">Big</option></select></label>
+        <label>Row <select id="vBpr"><option>8</option><option selected>16</option><option>32</option><option>64</option></select></label>
+        <label>Address <select id="vAddr"><option value="hex">Hex</option><option value="dec">Decimal</option><option value="row">Row:Col</option></select></label>
+        <label class="chk"><input type="checkbox" id="vAscii" checked> ASCII</label>
+        <label class="chk"><input type="checkbox" id="vDiff" checked> Diff</label>
+        <span class="sep"></span>
+        <input id="gotoBox" placeholder="Go to 0x1F00 / R12:C3" spellcheck="false" aria-label="Go to address or row:column" size="15">
+        <button id="btnFindToggle" title="Find (Ctrl+F)">Find</button>
+        <button id="btnUndo" class="icon" title="Undo (Ctrl+Z)" aria-label="Undo">↶</button>
+        <button id="btnRedo" class="icon" title="Redo (Ctrl+Y)" aria-label="Redo">↷</button>
+        <button id="btnFill" title="Fill selection / range with a value or pattern">Fill…</button>
+        <button id="btnBookmark" class="icon" title="Bookmark cursor (Ctrl+B)" aria-label="Bookmark">★</button>
+        <select id="bookmarks" aria-label="Bookmarks"><option value="">Bookmarks</option></select>
+      </div>
+      <div class="findbar hidden" id="findbar">
+        <select id="fMode" aria-label="Find mode">
+          <option value="hex">Hex bytes</option><option value="text">ASCII text</option><option value="utf16">UTF-16 text</option>
+          <option value="dec">Decimal bytes</option><option value="int">Integer value</option><option value="bin">Bit pattern</option><option value="regex">Regex (text)</option>
+        </select>
+        <input id="fText" placeholder="DE AD ?? EF   |   4?   |   *" spellcheck="false" aria-label="Find pattern">
+        <select id="fWidth" class="hidden" aria-label="Integer width"><option value="1">8-bit</option><option value="2" selected>16-bit</option><option value="4">32-bit</option><option value="8">64-bit</option></select>
+        <select id="fEndian" class="hidden" aria-label="Integer endian"><option value="le">LE</option><option value="be">BE</option></select>
+        <label class="chk"><input type="checkbox" id="fCase"> Ignore case</label>
+        <label class="chk"><input type="checkbox" id="fSel"> In selection</label>
+        <label>Align <select id="fAlign"><option>1</option><option>2</option><option>4</option><option>8</option><option>16</option><option>256</option></select></label>
+        <button id="fPrev" title="Previous (Shift+F3)">◀</button><button id="fNext" class="primary" title="Next (F3 / Enter)">Next ▶</button>
+        <button id="fAll">Find all</button>
+        <button id="fRuns" title="Find runs of one repeated byte">Runs…</button>
+        <button id="fStrings" title="Extract printable strings">Strings…</button>
+        <span id="fStatus" class="muted"></span>
+        <button class="icon" id="fClose" aria-label="Close find">✕</button>
+      </div>
+      <div class="hexwrap">
+        <div id="hexView"></div>
+        <aside class="inspector" id="inspector"></aside>
+      </div>
+      <div class="results hidden" id="results"><div class="results-head"><b id="resTitle">Results</b><span class="muted" id="resInfo"></span><button class="icon" id="resClose" aria-label="Close results">✕</button></div><div class="results-list" id="resList"></div></div>
+    </section>
+
+    <section class="pane" id="pane-map">
+      <div class="toolbar"><label>Block <select id="mapBlock"></select></label><span id="mapStats" class="muted"></span><span class="spacer"></span>
+        <span class="legend"><i class="lg-blank"></i>blank <i class="lg-zero"></i>zero <i class="lg-data"></i>data <i class="lg-mod"></i>edited <i class="lg-diff"></i>≠ device</span></div>
+      <div class="mapwrap"><canvas id="mapCanvas"></canvas><div id="mapTip" class="maptip hidden"></div></div>
+      <div class="mapfoot"><canvas id="heatCanvas" height="36" title="Byte value heat strip (click to jump)"></canvas></div>
+    </section>
+
+    <section class="pane" id="pane-health">
+      <div class="health-top">
+        <div class="hmodes">
+          <label class="hmode"><input type="radio" name="hmode" value="quick" checked><b>Quick</b><small>No writes. ID/ACK, read stability, data &amp; address lines, status.</small></label>
+          <label class="hmode"><input type="radio" name="hmode" value="standard"><b>Standard</b><small>Backs up one sector, pattern + address-line write tests, timing, restores it.</small></label>
+          <label class="hmode warnb"><input type="radio" name="hmode" value="full"><b>Full</b><small>Whole chip: erase/pattern/inverse/March C-. Optional backup &amp; restore.</small></label>
+        </div>
+        <div class="hactions"><label class="chk"><input type="checkbox" id="hRestore" checked> Backup &amp; restore (Full)</label><button id="btnHealthRun" class="primary big">Run health check</button><button id="btnHealthExport" disabled>Export report</button></div>
+      </div>
+      <div id="healthOut" class="health-out"><div class="empty">Choose a chip, connect, and run a check. The simulator's fault modes (Tools &gt; Simulator) show what failures look like.</div></div>
+    </section>
+
+    <section class="pane" id="pane-wiring">
+      <div class="toolbar"><label>Board <select id="wBoard"><option value="uno">Arduino Uno / Nano + 74HC595</option><option value="f411">STM32F411 Black Pill</option><option value="mega">Arduino Mega 2560 (generic port)</option></select></label><span class="muted" id="wNote"></span><span class="spacer"></span><button id="btnWirePrint">Print / PDF</button></div>
+      <div id="wiringOut" class="wiring-out"></div>
+    </section>
+
+    <section class="pane" id="pane-compare">
+      <div class="toolbar"><button id="cmpDevice">Buffer vs last device read</button><button id="cmpFile">Buffer vs file…</button><button id="cmpChip" title="Read the chip now and compare">Buffer vs chip (read now)</button><span class="muted" id="cmpInfo"></span><span class="spacer"></span><button id="cmpExport" disabled>Export diff (CSV)</button></div>
+      <div id="cmpOut" class="cmp-out"><div class="empty">Compare the buffer with what was last read from the chip, with a file, or with a fresh read.</div></div>
+    </section>
+
+    <section class="pane" id="pane-tools"><div class="tools-grid" id="toolsGrid"></div></section>
+
+    <section class="pane" id="pane-log">
+      <div class="toolbar"><label class="chk"><input type="checkbox" id="logDebug"> Show frames</label><span class="spacer"></span><button id="btnLogSave">Save log</button><button id="btnLogClear">Clear</button></div>
+      <div id="logOut" class="logout" role="log"></div>
+    </section>
+  </main>
+
+  <footer class="status">
+    <div class="prog" id="prog"><div class="bar" id="progBar"></div></div>
+    <span id="stText">Ready</span>
+    <span id="stSpeed" class="muted"></span>
+    <button id="btnCancel" class="danger small hidden">Cancel</button>
+    <span class="spacer"></span>
+    <span id="stCursor" class="mono muted"></span>
+    <span id="stBuf" class="mono muted"></span>
+  </footer>
+</div>
+<div id="toasts"></div>
+<script src="chipdb.js"></script>
+<script>/*@@JS@@*/</script>
+</body>
+</html>
